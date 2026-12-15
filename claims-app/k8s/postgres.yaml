@@ -1,7 +1,7 @@
 # Postgres for Day 1. This file is complete: read it, you do not need to change it.
 #
 # Its data lives inside the pod (emptyDir), so deleting the pod deletes the
-# claims. That is on purpose: you will see it happen, and we fix it on Days 2 and 4.
+# claims. That is on purpose: you will see it happen, and we fix it on Days 2 and >
 
 # The Deployment: "keep 1 copy of Postgres running".
 apiVersion: apps/v1
