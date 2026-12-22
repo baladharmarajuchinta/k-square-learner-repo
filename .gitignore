@@ -3,4 +3,8 @@ __pycache__/
 .pytest_cache/
 .venv/
 .env
+<<<<<<< HEAD
 claims-app/k8s/config.yaml
+=======
+days/day-08/logs/
+>>>>>>> upstream/main

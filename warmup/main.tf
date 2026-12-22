@@ -16,13 +16,20 @@ variable "account_id" {
   type = string
 }
 
+<<<<<<< HEAD
 # 3. Where to build: AWS, in Oregon.
 provider "aws" {
   region = "us-west-2"
+=======
+# 3. Where to build: AWS, in Mumbai.
+provider "aws" {
+  region = "ap-south-1"
+>>>>>>> upstream/main
 }
 
 # 4. What to build: one bucket. AWS makes new buckets private by default.
 resource "aws_s3_bucket" "hello" {
+<<<<<<< HEAD
   bucket = "${var.account_id}-bala-dharmaraju-hello" # bucket names are unique worldwide
 
   tags = {
@@ -30,4 +37,9 @@ resource "aws_s3_bucket" "hello" {
     Owner = "Bala Dharmaraju"
     Team  = "claims"
   }
+=======
+  bucket = "${var.account_id}-hello" # bucket names are unique worldwide
+
+  # tags = { team = "claims" }
+>>>>>>> upstream/main
 }

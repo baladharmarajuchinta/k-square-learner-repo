@@ -11,9 +11,15 @@ terraform {
   }
 }
 
+<<<<<<< HEAD
 # 2. Where to build: AWS, in Oregon.
 provider "aws" {
   region = "us-west-2"
+=======
+# 2. Where to build: AWS, in Mumbai.
+provider "aws" {
+  region = "ap-south-1"
+>>>>>>> upstream/main
 }
 
 # 3. A lookup, not a build: find the newest Ubuntu Linux image in AWS.
@@ -31,6 +37,7 @@ data "aws_ami" "ubuntu" {
 # 4. The guard at the door (AWS calls it a security group).
 #    Anything not on the list below is refused.
 resource "aws_security_group" "door" {
+<<<<<<< HEAD
   name        = "bala-dharmaraju-claimdesk-door"
   description = "Who may reach the ClaimDesk server"
 
@@ -39,6 +46,11 @@ resource "aws_security_group" "door" {
     Owner = "Bala Dharmaraju"
   }
 
+=======
+  name        = "claimdesk-door"
+  description = "Who may reach the ClaimDesk server"
+
+>>>>>>> upstream/main
   # In: only web traffic (port 80), and only from your own internet address.
   ingress {
     description = "Web page, from my laptop only"
@@ -75,12 +87,20 @@ resource "aws_instance" "claimdesk" {
   user_data_replace_on_change = true
 
   tags = {
+<<<<<<< HEAD
     Name  = "bala-dharmaraju-claimdesk-server"
     Owner = "Bala Dharmaraju"
+=======
+    Name = "claimdesk-server"
+>>>>>>> upstream/main
   }
 
   lifecycle {
     # A newer Ubuntu image next week must not replace a running server.
     ignore_changes = [ami]
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> upstream/main
