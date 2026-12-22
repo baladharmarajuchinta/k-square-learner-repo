@@ -1,0 +1,60 @@
+# Day 7 — Field Report: Would a Handler Use It?
+
+**Author:** Bala Dharmaraju  
+**Track:** Forward Deployed Engineering (FDE)  
+**Project:** Meridian Mutual — ClaimDesk  
+**Decision:** CHANGE  
+**Evidence status:** Supplied prototype walkthrough and test results; not independently rerun.
+
+## 1. Summary for the COO (4 to 6 lines)
+
+**Change** — do not commit to a full build yet, and do not stop. The three-screen flow and fixed approval rules work well, and a handler (played by an AI set up with Sunita's rules from `handler-card.md`) immediately picked the right claim first and saw that incomplete claims cannot be approved. However, when she tested it, she said she would **not** use the first version on Monday: on **C-1204** alone, it showed a wrong AI bill number (`Rs 1,45,000` instead of `Rs 1,30,350` — a **Rs 14,650 overpayment risk** on a single claim) inside reassuring green boxes with no warning. We changed the prototype so unverified or missing bill figures never appear in green, handlers confirm the bill amount from the document, and approval stays blocked on a mismatch. Next, fix the remaining small safety cues and test with two of your real claims handlers before approving build budget.
+
+## 2. What we showed
+
+We built a clickable local **prototype** (`days/day-07/prototype-v2/`) — a rough, working sample using 10 made-up claims with pre-saved AI answers, no login, no database, and nothing saved — and tested all three screens in Chrome.
+
+- **Screen 1 — Claims inbox ([screen-1-inbox.png](screen-1-inbox.png)):** Lists complete claims (`Ready for assessment`) that have waited the longest first (**C-1204** at 21 h is at the top), with `Documents incomplete` claims (and the name of each missing document), `Awaiting supervisor`, and `Decided` claims in separate groups below.
+- **Screen 2 — AI summary ([screen-2-ai-summary-c1204.png](screen-2-ai-summary-c1204.png)):** Shows the AI's one-line summary, missing documents, and handler points labelled **"AI draft: please check"**, alongside the claimed and bill amounts and the customer's documents panel right next to it (updated in Job D with the handler bill-verification box and mismatch alert).
+- **Screen 3 — Decision ([screen-3-decision-c1204.png](screen-3-decision-c1204.png)):** Shows only the buttons allowed for that claim's status and amount — no Approve button when a document is missing, `"Approve and send to supervisor"` above Rs 1,00,000 (moving the claim to Prakash, the supervisor, never straight to Approved), required reasons for Reject and Send back, and (after Job D) approval blocked when a bill is unverified or mismatched.
+
+## 3. What the handler corrected
+
+*(Note: Sunita was played by an AI chat subagent using `handler-card.md`, reacting to one screen at a time without seeing the code. Only corrections matching her three rules were kept.)*
+
+| What she said | Sunita's working rule | The rule for the real version | Test case |
+|---|---|---|---|
+| "The AI summary got the bill wrong and showed both boxes in green with no warning. Meena is claiming Rs 1,45,000, but the Sahyadri Hospital bill adds up to Rs 1,30,350... There is no way to change the bill amount to Rs 1,30,350, note the difference, or hold it before I sign." *(C-1204, AI summary & decision)* | **Rule 2:** Every amount must match the bill. | Never show an unverified AI bill amount in green as matched. Require the handler to enter and save the verified bill amount from the actual document, and keep Approval / supervisor escalation blocked whenever the bill is unverified or differs from the claimed amount. | Open C-1204. Confirm the AI bill box is not green. Enter `130350` and save. Screen 2 must highlight a `Rs 14,650` mismatch, and Decision must disable `Approve and send to supervisor`. |
+| "I still do not like that 'Amount on bill / estimate: not found' is inside a green box—green looks like everything is fine, not missing." *(C-1210 & C-1208, AI summary)* | **Rule 2:** Every amount must match the bill. | Whenever the bill or estimate amount is missing (`null` / not found), render the amount box in amber warning styling—never green. | Open C-1210 or C-1208. The `Amount on bill / estimate` box must display `not found` in amber warning style, not green. |
+| "'Document received' is the bright teal main button while 'Ask customer for the missing document' is the quiet white one... too easy to click that main teal button by mistake." *(C-1210, decision)* | **Rule 3:** No approval while a document is missing. | On `Documents incomplete` claims, do not style `Document received` as the default primary button ahead of `Ask customer for the missing document` before a document is actually attached. | Open C-1210 and go to Decision. No `Approve` button appears, and `Document received` must not be the dominant default button ahead of asking the customer. |
+| "It is for Rs 1,45,000, which is above Rs 1 lakh, so Prakash will need to sign too... there is no mention of that on this list" *(also flagged on C-1208 for Rs 3,40,000)* | **Rule 3:** Above Rs 1 lakh, Prakash signs too. | Show the Rs 1,00,000 supervisor-required notice in fixed code rules on every claim above `Rs 1,00,000`—never depend on the AI draft to remember to mention Prakash. | Open the inbox, C-1204 (`Rs 1,45,000`), and C-1208 (`Rs 3,40,000`). All must show a code-generated Prakash supervisor reminder even when the AI draft omits it. |
+
+## 4. One wrong AI answer
+
+On **C-1204 (Meena Pillai, emergency appendix surgery)**, the customer claims **Rs 1,45,000**. The pre-saved AI answer reported `amount_claimed_inr: 145000`, `amount_on_bill_or_estimate_inr: 145000`, and `points_for_the_handler: []` — making it look like the bill matched completely. However, the **Sahyadri Hospital final bill extract** right next to it lists: Surgery package `98,000` + Room `16,000` + Medicines `7,450` + Investigations `8,900` (less advance `0`) = **`NET PAYABLE: Rs 1,30,350`**. That is a **Rs 14,650** potential overpayment risk. Because the first version compared two numbers that both came from the AI, no mismatch warning fired.
+
+**What the real version will do:** Never compare two AI-returned figures and treat agreement as truth. Always show unverified AI numbers in amber (never green), require the handler to confirm the payable amount directly from the actual document, keep approval and supervisor escalation blocked until the verified bill matches (or the discrepancy is formally resolved), and add a "Hold / request clarification" option for mismatched claims.
+
+## 5. The outcome statement
+
+*Reduce* **average end-to-end processing time** *from* **193 minutes** *to* **140 minutes or less** *for* **complete claims (no missing documents) handled in the Meridian Mutual claims queue** *by* **31 January 2027** *(proposed target date, assuming a 1 January 2027 pilot launch; measured over all complete claims in January 2027)* *, without* **letting any claim with an unverified/mismatched bill amount or missing document be approved, bypassing supervisor sign-off above Rs 1,00,000, or increasing overpayment errors**.
+
+*(Why 140 minutes instead of 111: from Day 6's November log of 200 claims, the 156 complete claims take **193 minutes** on average — **77 minutes** of work and **116 minutes** of waiting, which is **60% waiting**. Removing Data entry retyping saves about **17 minutes** (`56.0 hours` across 200 claims), and stopping supervisor sign-offs on claims of Rs 1 lakh or less (`166 claims` in November) saves about **41 minutes** on average: `193 − 17 − 41 = 135 minutes`. Setting the target at **140 minutes** leaves a 5-minute buffer. Day 6 Query 8's **111 minutes / 42% faster** is only a best-case estimate because it also deleted waiting time before removed steps. Separately, the **44 claims with missing documents** average **64.5 hours** and need stronger upfront checks.)*
+
+**What is still only a prototype (not built yet):** No real attachment viewer (emails mention claim forms, discharge summaries, prescriptions, and photos that are not shown), no live AI or automated bill reader, no real email sending, no database or saving, no login or separate handler/supervisor permissions, no audit trail, no Finance payment integration (`Approved` says `"Payment by Finance: not built yet"`), and no hold/clarification workflow for mismatched complete claims.
+
+## 6. How I used the AI coding tool
+
+- **One thing it got wrong or left out, and how I found it:** The first build of `prototype-v2` passed all 9 Job A functional checks (including allowed buttons, inbox ordering, and required reasons), yet missed a crucial real-world safeguard: it only checked whether the AI's `amount_claimed_inr` equalled the AI's `amount_on_bill_or_estimate_inr`, so **C-1204** showed two green `Rs 1,45,000` boxes with zero warning even though the bill says `Rs 1,30,350`, and `not found` bill boxes also rendered in green. Running the handler walkthrough caught both right away. *(Browser QA also spotted a few smaller issues: `GET /favicon.ico` 404, claim IDs wrapping in the 7-column incomplete table, hover tint blending with the `Ready for assessment` pill, `"Waiting 1 hours"` typo—fixed in Job D—and the Job D placeholder `(e.g. 130350)` accidentally matching C-1204's bill amount.)*
+- **The change request that worked best, word for word:**
+  > *"On the AI summary screen, never show an unverified or missing ('not found') AI bill amount in green—style it in amber warning instead. Add a 'Verify bill amount from document (Rs)' input and 'Save verified bill amount' button, highlight any difference from the claimed amount in rupees (e.g. Rs 14,650), and on the Decision screen show the handler-verified bill amount and disable 'Approve' and 'Approve and send to supervisor' whenever the bill is unverified or does not match the claimed amount."*
+- **How we verified the change (Job D):** Rebuilt `dist/app.js` and ran 3 tests in Chrome (`0` JS runtime errors): **C-1204** stayed amber before verification, caught the `Rs 14,650` mismatch when `130350` was entered, and kept `Approve and send to supervisor` disabled; **C-1210** showed `Waiting 1 hour` and `not found` in amber; **C-1201** stayed blocked until `38500` was saved, then showed green `Verified` and approved cleanly to `Approved` with `"Payment by Finance: not built yet"`.
+
+## 7. What surprised me most and what to test next
+
+- **What surprised me most:** On **C-1210**, Sunita refused to click `"Go to decision"` because the button label made her think it only led to Approve or Reject — so she never discovered `"Ask customer for the missing document"` sitting behind it. Just as telling, on **C-1204**, she said the safety note *"The AI never approves, rejects, or pays a claim"* did **not** reassure her while the AI was still feeding a wrong `Rs 1,45,000` bill number into the decision screen with no way for her to correct it. Good button labels and editable human verification matter as much as the underlying approval rules.
+- **What to test next:**
+  1. **Run the updated prototype with two real Meridian handlers** (replacing the AI simulation) and time whether entering the verified bill amount feels fast enough under real queue pressure.
+  2. **Add and test a "Hold / ask for clarification" action** on complete claims with mismatched amounts like **C-1204** (`Rs 14,650` gap), plus a **previewable email draft** before sending any request to customers like **C-1210**.
+  3. **Test with full real attachments** (claim form, discharge summary, prescription, photos) — and confirm deterministic code badges for **Prakash** above `Rs 1,00,000` and missing-document checks when a bill extract is absent (**C-1208**).
+  4. **Fix the remaining small prototype polish items** before the real-handler pilot (neutral input placeholder instead of `130350`, rename `"Screen 3"` to `"the decision screen"`, prevent claim ID wrapping in `Documents incomplete`, swap button emphasis on incomplete claims, and confirm the final pilot date with the COO and IT).

@@ -1,0 +1,61 @@
+[33mcommit c2643339719742bb63e06e8673a3b2ef83481e61[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Merge: 29a3d7e 8c920d5
+Author: Bala Dharmaraju Chinta <dharmaraju.chinta@theksquaregroup.com>
+Date:   Tue Dec 22 18:27:35 2026 +0530
+
+    Day -06 Task
+
+ .gitignore                                         |    6 [32m+[m[31m-[m
+ README.md                                          |    3 [32m+[m[31m-[m
+ SETUP.md                                           |   32 [32m+[m[31m-[m
+ claims-app/.dockerignore                           |   13 [32m+[m
+ claims-app/Dockerfile                              |   34 [32m+[m[31m-[m
+ claims-app/k8s/app.yaml                            |   31 [32m+[m[31m-[m
+ claims-app/k8s/config.yaml                         |   22 [32m+[m[31m-[m
+ days/day-03/report-template.md                     |   54 [32m+[m
+ days/day-03/solution.md                            |   37 [32m+[m
+ days/day-03/task.md                                |  316 [32m++++[m
+ days/day-06/ai-test/my-test.md                     |   22 [32m+[m
+ days/day-06/ai-test/prompt.txt                     |   26 [32m+[m
+ days/day-06/ai-test/results.md                     |   23 [32m+[m
+ days/day-06/answer.md                              |   32 [32m+[m
+ days/day-06/ask.py                                 |   36 [32m+[m
+ .../data/claim-documents/01-motor-bumper.txt       |   19 [32m+[m
+ .../data/claim-documents/02-motor-signal.txt       |   16 [32m+[m
+ .../data/claim-documents/03-health-dengue.txt      |   16 [32m+[m
+ .../data/claim-documents/04-health-surgery.txt     |   17 [32m+[m
+ .../data/claim-documents/05-property-water.txt     |   10 [32m+[m
+ .../data/claim-documents/06-travel-baggage.txt     |   13 [32m+[m
+ days/day-06/data/claim-documents/07-motor-gate.txt |   10 [32m+[m
+ .../day-06/data/claim-documents/08-health-knee.txt |   17 [32m+[m
+ .../data/claim-documents/09-motor-mirror.txt       |   16 [32m+[m
+ .../data/claim-documents/10-property-shop.txt      |   11 [32m+[m
+ days/day-06/data/claims_activity_log.csv           | 1717 [32m++++++++++++++++++++[m
+ days/day-06/data/procedure.md                      |   23 [32m+[m
+ days/day-06/decision.md                            |   12 [32m+[m
+ days/day-06/flow/check_flow.py                     |   37 [32m+[m
+ days/day-06/flow/flow.py                           |   70 [32m+[m
+ days/day-06/queries/1_look.sql                     |    7 [32m+[m
+ days/day-06/queries/2_work_time.sql                |   10 [32m+[m
+ days/day-06/queries/3_waiting.sql                  |   20 [32m+[m
+ days/day-06/queries/4_work_vs_wait.sql             |   25 [32m+[m
+ days/day-06/queries/5_exceptions.sql               |   21 [32m+[m
+ days/day-06/queries/6_supervisor.sql               |    8 [32m+[m
+ days/day-06/queries/7_hours.sql                    |   12 [32m+[m
+ days/day-06/queries/8_to_be.sql                    |   41 [32m+[m
+ days/day-06/report-template.md                     |   42 [32m+[m
+ days/day-06/report.md                              |   51 [32m+[m
+ days/day-06/sort.md                                |   24 [32m+[m
+ days/day-06/states.md                              |   26 [32m+[m
+ days/day-06/task.md                                |  287 [32m++++[m
+ scripts/check-setup.sh                             |   33 [32m+[m[31m-[m
+ scripts/day-03-ready.sh                            |  116 [32m++[m
+ scripts/day-06-ready.sh                            |   29 [32m+[m
+ scripts/day-07-ready.sh                            |   30 [32m+[m
+ scripts/day-08-ready.sh                            |   25 [32m+[m
+ scripts/setup-vm.sh                                |   64 [32m+[m[31m-[m
+ server/.gitignore                                  |    8 [32m+[m
+ server/main.tf                                     |   22 [32m+[m[31m-[m
+ server/storage.tf                                  |   12 [32m+[m[31m-[m
+ warmup/main.tf                                     |   12 [32m+[m
+ 53 files changed, 3539 insertions(+), 77 deletions(-)
