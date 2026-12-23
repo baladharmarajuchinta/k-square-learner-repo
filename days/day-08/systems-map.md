@@ -1,7 +1,5 @@
 # Meridian's systems map
 
-Fill in one block for each system. Use your own words. Write only what you saw yourself, or what the IT guide says and you checked.
-
 **The connection ladder (best first):**
 
 1. **Official API:** the system answers programs on purpose. It is the owner's promise.
@@ -15,51 +13,19 @@ Fill in one block for each system. Use your own words. Write only what you saw y
 
 ## ClaimDesk
 
-- **What it holds:**
-- **Trusted source for:**
-- **Owner (who says yes to access):**
-- **How we connect (ladder step and how):**
-- **How fresh is the data:**
-- **Does the IT guide match what you saw?**
-- **Exit plan:**
+- **What it holds:** Claim ID, customer ID, policy number, claim type, claimed amount, incident date, received date and claim status.
+- **Trusted source for:** Claim details and claim status.
+- **Owner (who says yes to access):** Claims Operations.
+- **How we connect (ladder step and how):** Step 1 — Official API. We send a GET request to `/claims/{claim_id}` and receive data in JSON format.
+- **How fresh is the data:** The current recorded claim status when requested. Handlers update the status manually.
+- **Does the IT guide match what you saw?** Yes, for the tested claims. The API returned the expected claim information, including the incomplete document status for C-1202.
+- **Exit plan:** Contact Claims Operations and IT to restore API access. If necessary, request an approved read-only database copy or file export.
 
 ## CustomerHub
 
-- **What it holds:**
-- **Trusted source for:**
-- **Owner (who says yes to access):**
-- **How we connect (ladder step and how):**
-- **How fresh is the data:**
-- **Does the IT guide match what you saw?**
-- **Exit plan:**
-
-## PolicyMaster
-
-- **What it holds:**
-- **Trusted source for:**
-- **Owner (who says yes to access):**
-- **How we connect (ladder step and how):**
-- **How fresh is the data:**
-- **Does the IT guide match what you saw?**
-- **Exit plan:**
-
-## Finance file (from FinPay)
-
-- **What it holds:**
-- **Trusted source for:**
-- **Owner (who says yes to access):**
-- **How we connect (ladder step and how):**
-- **How fresh is the data:**
-- **Does the IT guide match what you saw?**
-- **Exit plan:**
-
----
-
-## The decision: one trusted source for each piece of data
-
-| Piece of data | Trusted source | Why |
-|---|---|---|
-| Claim status | | |
-| Customer's phone | | |
-| Policy start date | | |
-| Premium paid | | |
+- **What it holds:** Customer ID, name, city, phone number and associated policies.
+- **Trusted source for:** Customer contact details.
+- **Owner (who says yes to access):** Sales and Service.
+- **How we connect (ladder step and how):** Step 1 — Official API. We send a GET request to `/customers/{customer_id}` and receive data in JSON format.
+- **How fresh is the data:** It returns the currently stored customer information. Copied policy dates may be outdated. The synchronization frequency has not been confirmed.
+- **Does the IT guide match what you saw?** Partially. Customer details were available, but for C-1208, CustomerHub showed 1
